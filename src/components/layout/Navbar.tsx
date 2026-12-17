@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, LogOut, Menu } from "lucide-react";
@@ -14,8 +14,55 @@ import { UserAvatar } from "./UserAvatar";
 import { UserMenu } from "./UserMenu";
 import { useSignOut } from "./useSignOut";
 
+type Variant = "desktop" | "mobile";
+
+function LinkList({ pathname, variant, onNavigate }: { pathname: string | null; variant: Variant; onNavigate?: () => void }) {
+  return (
+    <>
+      {publicLinks.map((link) => {
+        const active = pathname !== null && isActive(pathname, link.href);
+        return (
+          <li key={link.href}>
+            <Link
+              href={link.href}
+              onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
+              className={
+                variant === "desktop"
+                  ? cn(
+                      "relative rounded-md px-3 py-2 text-[0.95rem] text-ink/75 transition-colors hover:text-leaf",
+                      "after:absolute after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:rounded-full after:bg-brass after:opacity-0 after:transition-opacity",
+                      active && "font-medium text-leaf after:opacity-100"
+                    )
+                  : cn(
+                      "block rounded-md border-l-2 border-transparent px-3 py-3 text-base hover:bg-muted",
+                      active && "border-brass bg-mist/60 font-medium text-leaf"
+                    )
+              }
+            >
+              {link.label}
+            </Link>
+          </li>
+        );
+      })}
+    </>
+  );
+}
+
+function ActiveLinkList(props: { variant: Variant; onNavigate?: () => void }) {
+  return <LinkList pathname={usePathname()} {...props} />;
+}
+
+// Reading the URL is wrapped in Suspense so dynamic routes can still prerender the navbar.
+function NavLinks(props: { variant: Variant; onNavigate?: () => void }) {
+  return (
+    <Suspense fallback={<LinkList pathname={null} {...props} />}>
+      <ActiveLinkList {...props} />
+    </Suspense>
+  );
+}
+
 export function Navbar() {
-  const pathname = usePathname();
   const { data: session, isPending } = useSession();
   const [open, setOpen] = useState(false);
   const signOut = useSignOut();
@@ -27,24 +74,7 @@ export function Navbar() {
         <Logo />
 
         <ul className="ml-6 hidden items-center gap-1 md:flex">
-          {publicLinks.map((link) => {
-            const active = isActive(pathname, link.href);
-            return (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "relative rounded-md px-3 py-2 text-[0.95rem] text-ink/75 transition-colors hover:text-leaf",
-                    "after:absolute after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:rounded-full after:bg-brass after:opacity-0 after:transition-opacity",
-                    active && "font-medium text-leaf after:opacity-100"
-                  )}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            );
-          })}
+          <NavLinks variant="desktop" />
         </ul>
 
         <div className="ml-auto hidden items-center gap-2 md:flex">
@@ -92,24 +122,7 @@ export function Navbar() {
             )}
 
             <ul className="flex flex-col p-3">
-              {publicLinks.map((link) => {
-                const active = isActive(pathname, link.href);
-                return (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      onClick={() => setOpen(false)}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "block rounded-md border-l-2 border-transparent px-3 py-3 text-base hover:bg-muted",
-                        active && "border-brass bg-mist/60 font-medium text-leaf"
-                      )}
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                );
-              })}
+              <NavLinks variant="mobile" onNavigate={() => setOpen(false)} />
             </ul>
 
             <div className="mt-auto space-y-2 border-t p-5">
