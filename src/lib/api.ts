@@ -62,3 +62,23 @@ export async function publicApi<T = unknown>(path: string): Promise<T> {
 export function errorMessage(error: unknown, fallback = "Something went wrong"): string {
   return error instanceof Error && error.message ? error.message : fallback;
 }
+
+// Downloads a file the API generates (such as a quotation PDF) with the user's JWT, then saves it in the browser.
+export async function apiDownload(path: string, fallbackName: string): Promise<void> {
+  let res = await send(path, {}, await getToken());
+  if (res.status === 401 && cached) {
+    clearApiToken();
+    res = await send(path, {}, await getToken());
+  }
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new ApiRequestError(res.status, body?.message ?? "The file couldn't be downloaded");
+  }
+  const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? fallbackName;
+  const url = URL.createObjectURL(await res.blob());
+  const link = Object.assign(document.createElement("a"), { href: url, download: name });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}

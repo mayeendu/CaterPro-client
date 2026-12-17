@@ -20,6 +20,7 @@ import type { ApiResponse } from "@/types/catalog";
 import { TRANSITION_ACTIONS, type BookingDetail, type BookingStatus } from "@/types/bookings";
 import { usePayBooking } from "@/components/payments/usePayBooking";
 import { BookingActionDialog, type PendingAction } from "./BookingActionDialog";
+import { QUOTATION_STATUSES, QuotationButton } from "./QuotationButton";
 import { BookingStatusBadge, PaymentStatusBadge } from "./StatusBadges";
 
 type Viewer = "customer" | "manager" | "admin";
@@ -149,6 +150,7 @@ export function BookingDetails({ viewer }: { viewer: Viewer }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {QUOTATION_STATUSES.includes(b.status) && <QuotationButton bookingId={b._id} />}
           {viewer === "manager" &&
             b.allowedTransitions.map((status) => (
               <Button
