@@ -20,6 +20,9 @@ export function ConfirmDialog({
   confirmLabel,
   pending,
   onConfirm,
+  tone = "danger",
+  cancelLabel = "Keep it",
+  children,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -28,6 +31,9 @@ export function ConfirmDialog({
   confirmLabel: string;
   pending?: boolean;
   onConfirm: () => void;
+  tone?: "danger" | "default";
+  cancelLabel?: string;
+  children?: React.ReactNode;
 }) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -36,10 +42,11 @@ export function ConfirmDialog({
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
+        {children}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Keep it</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>{cancelLabel}</AlertDialogCancel>
           <AlertDialogAction
-            className="bg-destructive text-white hover:bg-destructive/90"
+            className={tone === "danger" ? "bg-destructive text-white hover:bg-destructive/90" : undefined}
             disabled={pending}
             onClick={(e) => {
               e.preventDefault();
