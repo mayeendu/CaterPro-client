@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "seed:admin": "node --env-file-if-exists=.env.local scripts/seed.mts admin",
+    "seed:demo": "node --env-file-if-exists=.env.local scripts/seed.mts demo"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
