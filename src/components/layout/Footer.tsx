@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "@/components/shared/Logo";
+import { CONTACT } from "@/config/site";
 import { NewsletterForm } from "./NewsletterForm";
 import { FacebookIcon, InstagramIcon, LinkedInIcon, XIcon } from "./SocialIcons";
 
@@ -17,7 +18,7 @@ const company = [
   { href: "/contact?topic=partner", label: "Become a catering partner" },
 ];
 
-// Contact details are sample content for the assignment. Replace them with your own.
+// Social links and contact details are sample content (see src/config/site.ts).
 const socials = [
   { href: "https://facebook.com", label: "CaterPro on Facebook", Icon: FacebookIcon },
   { href: "https://instagram.com", label: "CaterPro on Instagram", Icon: InstagramIcon },
@@ -84,15 +85,15 @@ export function Footer() {
             <ul className="mt-4 space-y-3 text-sm">
               <li className="flex gap-3">
                 <MapPin className="mt-0.5 size-4 shrink-0 text-brass" aria-hidden="true" />
-                House 12, Road 5, Dhanmondi, Dhaka 1205
+                {CONTACT.address}
               </li>
               <li className="flex gap-3">
                 <Phone className="mt-0.5 size-4 shrink-0 text-brass" aria-hidden="true" />
-                <a href="tel:+8801700000000" className="hover:text-white">+880 1700-000000</a>
+                <a href={CONTACT.phoneHref} className="hover:text-white">{CONTACT.phone}</a>
               </li>
               <li className="flex gap-3">
                 <Mail className="mt-0.5 size-4 shrink-0 text-brass" aria-hidden="true" />
-                <a href="mailto:hello@caterpro.com" className="hover:text-white">hello@caterpro.com</a>
+                <a href={`mailto:${CONTACT.email}`} className="hover:text-white">{CONTACT.email}</a>
               </li>
             </ul>
           </div>

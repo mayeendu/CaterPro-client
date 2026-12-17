@@ -81,6 +81,7 @@ export interface PackageDetail {
     address?: string;
     image?: string;
   };
+  rating?: { average: number | null; count: number };
   createdAt: string;
   updatedAt: string;
 }
