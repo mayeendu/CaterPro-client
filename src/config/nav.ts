@@ -29,6 +29,7 @@ export const dashboardLinks: Record<Role, DashboardLink[]> = {
     { href: "/dashboard/customer", label: "Overview", icon: LayoutDashboard, exact: true },
     { href: "/dashboard/customer/packages", label: "Explore packages", icon: Search },
     { href: "/dashboard/customer/bookings", label: "My bookings", icon: CalendarCheck },
+    { href: "/dashboard/customer/payments", label: "Payment history", icon: Receipt },
     { href: "/dashboard/customer/profile", label: "Profile", icon: UserRound },
   ],
   manager: [
