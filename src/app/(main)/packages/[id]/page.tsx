@@ -7,6 +7,8 @@ import { ArrowLeft, CalendarCheck, ChefHat, CreditCard, MapPin, Phone, Users } f
 import { CategoryIcon } from "@/components/catalog/CategoryIcon";
 import { PrintedMenu } from "@/components/catalog/PrintedMenu";
 import { PackageGallery } from "@/components/catalog/public/PackageGallery";
+import { PackageReviews } from "@/components/reviews/PackageReviews";
+import { Stars } from "@/components/reviews/Stars";
 import { RemoteImage } from "@/components/shared/RemoteImage";
 import { buttonVariants } from "@/components/ui/button";
 import { ApiRequestError, publicApi } from "@/lib/api";
@@ -69,6 +71,12 @@ async function PackageDetails({ params }: { params: PageProps<"/packages/[id]">[
           )}
           <h1 className="mt-2 text-4xl text-leaf sm:text-5xl">{pkg.name}</h1>
           <p className="mt-2 text-muted-foreground">by {caterer}</p>
+          {pkg.rating && pkg.rating.count > 0 && pkg.rating.average !== null && (
+            <a href="#reviews" className="mt-2 inline-flex items-center gap-2 text-sm text-ink/80 hover:text-leaf">
+              <Stars value={pkg.rating.average} />
+              {pkg.rating.average.toFixed(1)} from {pluralize(pkg.rating.count, "review")}
+            </a>
+          )}
 
           <div className="mt-6 rounded-xl border bg-white p-5">
             <p className="text-3xl font-semibold text-ink">
@@ -148,6 +156,8 @@ async function PackageDetails({ params }: { params: PageProps<"/packages/[id]">[
           </section>
         </div>
       </div>
+
+      <PackageReviews packageId={pkg._id} />
     </>
   );
 }

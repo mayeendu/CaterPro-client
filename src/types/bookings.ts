@@ -81,6 +81,8 @@ export interface BookingDetail extends Omit<BookingSummary, "packageSnapshot"> {
   allowedTransitions: BookingStatus[];
   canCancel: boolean;
   awaitingPayment: boolean;
+  review?: { _id: string; rating: number; comment: string; createdAt: string } | null;
+  canReview?: boolean;
   transactionId?: string;
   paidAt?: string;
 }

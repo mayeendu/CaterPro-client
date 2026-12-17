@@ -5,6 +5,8 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Ban, Check, ChefHat, CreditCard, LoaderCircle, Lock, Mail, MapPin, Phone, UserRound } from "lucide-react";
+import { ReviewForm } from "@/components/reviews/ReviewForm";
+import { Stars } from "@/components/reviews/Stars";
 import { PrintedMenu } from "@/components/catalog/PrintedMenu";
 import { QueryError } from "@/components/shared/QueryError";
 import { RemoteImage } from "@/components/shared/RemoteImage";
@@ -352,6 +354,24 @@ export function BookingDetails({ viewer }: { viewer: Viewer }) {
           {snap.additionalInfo && <p className="mt-2 text-sm text-muted-foreground">{snap.additionalInfo}</p>}
         </Panel>
       </div>
+
+      {(b.canReview || b.review) && (
+        <Panel title={b.review ? (viewer === "customer" ? "Your review" : "Customer review") : "Rate your event"} className="mt-6">
+          {b.review ? (
+            <div>
+              <Stars value={b.review.rating} />
+              <p className="mt-2 whitespace-pre-line text-ink/85">{b.review.comment}</p>
+              {viewer === "customer" && (
+                <Link href={`/packages/${b.packageId}#reviews`} className="mt-2 inline-block text-sm text-leaf hover:underline">
+                  See it on the package page
+                </Link>
+              )}
+            </div>
+          ) : (
+            <ReviewForm bookingId={b._id} packageName={snap.name} />
+          )}
+        </Panel>
+      )}
 
       <section className="mt-6" aria-labelledby="booked-menu">
         <h2 id="booked-menu" className="mb-3 text-lg text-leaf">
