@@ -9,6 +9,7 @@ import { PrintedMenu } from "@/components/catalog/PrintedMenu";
 import { PackageGallery } from "@/components/catalog/public/PackageGallery";
 import { PackageReviews } from "@/components/reviews/PackageReviews";
 import { Stars } from "@/components/reviews/Stars";
+import { WishlistButton } from "@/components/wishlist/WishlistButton";
 import { RemoteImage } from "@/components/shared/RemoteImage";
 import { buttonVariants } from "@/components/ui/button";
 import { ApiRequestError, publicApi } from "@/lib/api";
@@ -93,6 +94,7 @@ async function PackageDetails({ params }: { params: PageProps<"/packages/[id]">[
             <Link href={`/packages/${pkg._id}/book`} className={cn(buttonVariants(), "mt-5 h-11 w-full text-base")}>
               Book this package
             </Link>
+            <WishlistButton packageId={pkg._id} packageName={pkg.name} variant="full" className="mt-2 w-full" />
             <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
               <li className="flex items-center gap-2">
                 <CalendarCheck className="size-4 shrink-0 text-leaf" aria-hidden="true" /> The caterer confirms your date before anything is due

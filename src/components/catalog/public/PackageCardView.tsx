@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Users } from "lucide-react";
 import { CategoryIcon } from "@/components/catalog/CategoryIcon";
 import { RemoteImage } from "@/components/shared/RemoteImage";
+import { WishlistButton } from "@/components/wishlist/WishlistButton";
 import { buttonVariants } from "@/components/ui/button";
 import { formatBDT } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -11,7 +12,7 @@ import type { PackageCard } from "@/types/catalog";
 export function PackageCardView({ pkg, priority = false }: { pkg: PackageCard; priority?: boolean }) {
   const href = `/packages/${pkg._id}`;
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-xl border bg-white transition-shadow hover:shadow-[0_14px_36px_-18px_rgba(22,58,43,0.45)]">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border bg-white transition-shadow hover:shadow-[0_14px_36px_-18px_rgba(22,58,43,0.45)]">
       <Link href={href} className="relative block aspect-[4/3] overflow-hidden bg-mist" tabIndex={-1} aria-hidden="true">
         {pkg.image && (
           <RemoteImage
@@ -24,6 +25,7 @@ export function PackageCardView({ pkg, priority = false }: { pkg: PackageCard; p
           />
         )}
       </Link>
+      <WishlistButton packageId={pkg._id} packageName={pkg.name} />
       <div className="flex flex-1 flex-col p-5">
         {pkg.category && (
           <p className="flex items-center gap-1.5 text-sm text-brass">
