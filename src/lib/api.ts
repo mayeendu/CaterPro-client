@@ -1,6 +1,6 @@
 import { authClient } from "./auth-client";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
 
 // Short-lived JWT from BetterAuth, cached until shortly before it expires.
 let cached: { token: string; expiresAt: number } | null = null;
@@ -24,15 +24,41 @@ export class ApiRequestError extends Error {
   }
 }
 
-// Calls the Express API with the user's JWT attached.
-export async function api<T = unknown>(path: string, init: RequestInit = {}): Promise<T> {
-  const token = await getToken();
+async function send(path: string, init: RequestInit, token: string | null) {
   const headers = new Headers(init.headers);
   if (token) headers.set("Authorization", `Bearer ${token}`);
   if (init.body && !(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
+  return fetch(`${API_URL}${path}`, { ...init, headers }).catch(() => {
+    throw new ApiRequestError(0, "Can't reach the server. Check your connection and try again.");
+  });
+}
 
-  const res = await fetch(`${API_URL}${path}`, { ...init, headers });
+// Calls the Express API from the browser with the user's JWT attached.
+export async function api<T = unknown>(path: string, init: RequestInit = {}): Promise<T> {
+  let res = await send(path, init, await getToken());
+  // The cached token may have been rejected (for example after a key rotation): get a fresh one once.
+  if (res.status === 401 && cached) {
+    clearApiToken();
+    res = await send(path, init, await getToken());
+  }
   const body = await res.json().catch(() => null);
   if (!res.ok) throw new ApiRequestError(res.status, body?.message ?? "Something went wrong");
   return body as T;
+}
+
+// Public API reads without a token. Works on the server and in the browser.
+export async function publicApi<T = unknown>(path: string): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`).catch((error: unknown) => {
+    // Only network failures (TypeError) get a friendly message. Other errors, such as Next.js
+    // aborting a fetch while it prerenders, must reach Next.js unchanged.
+    if (error instanceof TypeError) throw new ApiRequestError(0, "Can't reach the server");
+    throw error;
+  });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiRequestError(res.status, body?.message ?? "Something went wrong");
+  return body as T;
+}
+
+export function errorMessage(error: unknown, fallback = "Something went wrong"): string {
+  return error instanceof Error && error.message ? error.message : fallback;
 }
