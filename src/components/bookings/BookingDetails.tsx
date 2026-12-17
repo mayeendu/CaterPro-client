@@ -20,7 +20,13 @@ import { usePayBooking } from "@/components/payments/usePayBooking";
 import { BookingActionDialog, type PendingAction } from "./BookingActionDialog";
 import { BookingStatusBadge, PaymentStatusBadge } from "./StatusBadges";
 
-type Viewer = "customer" | "manager";
+type Viewer = "customer" | "manager" | "admin";
+
+const BACK: Record<Viewer, { href: string; label: string }> = {
+  customer: { href: "/dashboard/customer/bookings", label: "My bookings" },
+  manager: { href: "/dashboard/manager/bookings", label: "Booking requests" },
+  admin: { href: "/dashboard/admin/bookings", label: "All bookings" },
+};
 
 const STEPS: { key: BookingStatus | "paid"; label: string }[] = [
   { key: "pending", label: "Requested" },
@@ -90,11 +96,10 @@ export function BookingDetails({ viewer }: { viewer: Viewer }) {
     queryFn: () => api<ApiResponse<BookingDetail>>(`/api/bookings/${id}`).then((r) => r.data),
     refetchInterval: 60_000,
   });
-  const backHref = viewer === "customer" ? "/dashboard/customer/bookings" : "/dashboard/manager/bookings";
 
   const back = (
-    <Link href={backHref} className={buttonVariants({ variant: "ghost", className: "mb-4 -ml-2.5 h-9 text-leaf" })}>
-      <ArrowLeft /> {viewer === "customer" ? "My bookings" : "Booking requests"}
+    <Link href={BACK[viewer].href} className={buttonVariants({ variant: "ghost", className: "mb-4 -ml-2.5 h-9 text-leaf" })}>
+      <ArrowLeft /> {BACK[viewer].label}
     </Link>
   );
 
@@ -153,6 +158,11 @@ export function BookingDetails({ viewer }: { viewer: Viewer }) {
                 {TRANSITION_ACTIONS[status]}
               </Button>
             ))}
+          {viewer === "admin" && b.canCancel && (
+            <Button variant="outline" className="h-10 px-4 text-destructive hover:text-destructive" onClick={() => setPending({ action: "cancel", booking: b, asAdmin: true })}>
+              <Ban /> Cancel booking
+            </Button>
+          )}
           {viewer === "customer" && b.canCancel && (
             <Button variant="outline" className="h-10 px-4 text-destructive hover:text-destructive" onClick={() => setPending({ action: "cancel", booking: b })}>
               <Ban /> Cancel request
@@ -261,35 +271,18 @@ export function BookingDetails({ viewer }: { viewer: Viewer }) {
               )
             ) : (
               <p className="text-muted-foreground">
-                {viewer === "customer"
-                  ? "Nothing to pay yet. Payment opens once the caterer marks the event completed."
-                  : "The customer pays after you mark the event completed. You can't mark it paid yourself."}
+                {viewer === "manager"
+                  ? "The customer pays after you mark the event completed. You can't mark it paid yourself."
+                  : viewer === "customer"
+                    ? "Nothing to pay yet. Payment opens once the caterer marks the event completed."
+                    : "Payment opens once the caterer marks the event completed."}
               </p>
             )}
           </div>
         </Panel>
 
-        <Panel title={viewer === "customer" ? "Your caterer" : "Customer"}>
-          {viewer === "customer" ? (
-            <div className="flex items-start gap-3">
-              <div className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-mist text-leaf">
-                {b.business?.image ? <RemoteImage src={b.business.image} alt="" fill sizes="44px" className="object-cover" /> : <ChefHat className="size-5" aria-hidden="true" />}
-              </div>
-              <div className="space-y-1 text-sm">
-                <p className="font-semibold">{caterer}</p>
-                {b.business?.phone && (
-                  <p className="flex items-center gap-1.5 text-muted-foreground">
-                    <Phone className="size-4" aria-hidden="true" /> {b.business.phone}
-                  </p>
-                )}
-                {b.business?.address && (
-                  <p className="flex items-center gap-1.5 text-muted-foreground">
-                    <MapPin className="size-4" aria-hidden="true" /> {b.business.address}
-                  </p>
-                )}
-              </div>
-            </div>
-          ) : (
+        {viewer !== "customer" && (
+          <Panel title="Customer">
             <div className="space-y-1.5 text-sm">
               <p className="flex items-center gap-1.5 font-semibold">
                 <UserRound className="size-4 text-brass" aria-hidden="true" /> {b.customer?.name}
@@ -311,8 +304,36 @@ export function BookingDetails({ viewer }: { viewer: Viewer }) {
                 </p>
               )}
             </div>
-          )}
-        </Panel>
+          </Panel>
+        )}
+
+        {viewer !== "manager" && (
+          <Panel title={viewer === "customer" ? "Your caterer" : "Caterer"}>
+            <div className="flex items-start gap-3">
+              <div className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-mist text-leaf">
+                {b.business?.image ? <RemoteImage src={b.business.image} alt="" fill sizes="44px" className="object-cover" /> : <ChefHat className="size-5" aria-hidden="true" />}
+              </div>
+              <div className="space-y-1 text-sm">
+                <p className="font-semibold">{caterer}</p>
+                {viewer === "admin" && b.manager?.email && (
+                  <p className="flex items-center gap-1.5 text-muted-foreground">
+                    <Mail className="size-4" aria-hidden="true" /> {b.manager.email}
+                  </p>
+                )}
+                {b.business?.phone && (
+                  <p className="flex items-center gap-1.5 text-muted-foreground">
+                    <Phone className="size-4" aria-hidden="true" /> {b.business.phone}
+                  </p>
+                )}
+                {b.business?.address && (
+                  <p className="flex items-center gap-1.5 text-muted-foreground">
+                    <MapPin className="size-4" aria-hidden="true" /> {b.business.address}
+                  </p>
+                )}
+              </div>
+            </div>
+          </Panel>
+        )}
 
         <Panel title="Package">
           <div className="flex gap-3">

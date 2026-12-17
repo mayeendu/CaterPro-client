@@ -20,10 +20,13 @@ import { cn } from "@/lib/utils";
 import type { ApiResponse, Paginated } from "@/types/catalog";
 import { TRANSITION_ACTIONS, type BookingStatus, type BookingSummary } from "@/types/bookings";
 import { usePayBooking } from "@/components/payments/usePayBooking";
+import { AdminBookingFilters, EMPTY_FILTERS, type AdminFilterValues } from "./AdminBookingFilters";
 import { BookingActionDialog, type PendingAction } from "./BookingActionDialog";
+
+const ACTIVE: BookingStatus[] = ["pending", "confirmed", "preparation", "in_progress"];
 import { BookingStatusBadge, PaymentStatusBadge } from "./StatusBadges";
 
-type Mode = "customer" | "requests" | "events";
+type Mode = "customer" | "requests" | "events" | "admin";
 type Tab = { key: string; label: string; status?: string; awaitingPayment?: boolean; sort?: string };
 
 const CONFIG: Record<Mode, { title: string; description: string; tabs: Tab[]; searchLabel: string; detailBase: string }> = {
@@ -53,6 +56,20 @@ const CONFIG: Record<Mode, { title: string; description: string; tabs: Tab[]; se
       { key: "all", label: "All requests" },
     ],
   },
+  admin: {
+    title: "All bookings",
+    description: "Every booking on CaterPro. Cancel fraudulent or reported bookings from their details page.",
+    searchLabel: "Search by customer name",
+    detailBase: "/dashboard/admin/bookings",
+    tabs: [
+      { key: "all", label: "All" },
+      { key: "pending", label: "Pending", status: "pending" },
+      { key: "active", label: "In progress", status: "confirmed,preparation,in_progress", sort: "event_asc" },
+      { key: "pay", label: "Awaiting payment", awaitingPayment: true },
+      { key: "completed", label: "Completed", status: "completed" },
+      { key: "closed", label: "Cancelled or rejected", status: "cancelled,rejected" },
+    ],
+  },
   events: {
     title: "Confirmed events",
     description: "Move each event through preparation and service. Marking it completed opens payment for the customer.",
@@ -72,10 +89,11 @@ const NEXT_STEP: Partial<Record<BookingStatus, BookingStatus>> = {
   in_progress: "completed",
 };
 
-export function BookingsBoard({ mode }: { mode: Mode }) {
+export function BookingsBoard({ mode, initialManager = "", initialSearch = "" }: { mode: Mode; initialManager?: string; initialSearch?: string }) {
   const config = CONFIG[mode];
   const [tabKey, setTabKey] = useState(config.tabs[0].key);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
+  const [filters, setFilters] = useState<AdminFilterValues>({ ...EMPTY_FILTERS, manager: initialManager });
   const [page, setPage] = useState(1);
   const [pending, setPending] = useState<PendingAction | null>(null);
   const debounced = useDebouncedValue(search.trim());
@@ -87,6 +105,9 @@ export function BookingsBoard({ mode }: { mode: Mode }) {
   else if (mode === "events") params.set("status", "confirmed,preparation,in_progress,completed");
   if (tab.awaitingPayment) params.set("awaitingPayment", "true");
   if (debounced) params.set("search", debounced);
+  if (mode === "admin") {
+    for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value);
+  }
 
   const list = useQuery({
     queryKey: ["bookings", "list", mode, params.toString()],
@@ -109,6 +130,16 @@ export function BookingsBoard({ mode }: { mode: Mode }) {
           ) : undefined
         }
       />
+
+      {mode === "admin" && (
+        <AdminBookingFilters
+          value={filters}
+          onChange={(next) => {
+            setFilters(next);
+            setPage(1);
+          }}
+        />
+      )}
 
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div role="group" aria-label="Filter bookings" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
@@ -163,7 +194,9 @@ export function BookingsBoard({ mode }: { mode: Mode }) {
               ? "Try another name, or clear the search."
               : mode === "customer"
                 ? "When you send a booking request, it shows up here with its status."
-                : mode === "requests"
+                : mode === "admin"
+                  ? "No bookings match these filters."
+                  : mode === "requests"
                   ? "New requests from customers appear here. You'll also get a notification."
                   : "Accepted bookings appear here so you can track them to completion."
           }
@@ -200,6 +233,7 @@ export function BookingsBoard({ mode }: { mode: Mode }) {
                     <p className="mt-0.5 text-sm text-muted-foreground">
                       {b.eventType}
                       {mode !== "customer" && <>, {b.packageSnapshot.name}</>}
+                      {mode === "admin" && b.manager && <>, by {b.manager.name}</>}
                     </p>
                     <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink/85">
                       <span className="flex items-center gap-1.5">
@@ -241,6 +275,11 @@ export function BookingsBoard({ mode }: { mode: Mode }) {
                             Accept
                           </Button>
                         </>
+                      )}
+                      {mode === "admin" && ACTIVE.includes(b.status) && (
+                        <Button variant="ghost" size="sm" className="h-8 text-destructive hover:text-destructive" onClick={() => setPending({ action: "cancel", booking: b, asAdmin: true })}>
+                          Cancel
+                        </Button>
                       )}
                       {mode === "events" && next && (
                         <Button size="sm" className="h-8 px-3" onClick={() => setPending({ action: next, booking: b })}>
