@@ -19,6 +19,7 @@ import { formatBDT, pluralize } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ApiResponse, Paginated } from "@/types/catalog";
 import { TRANSITION_ACTIONS, type BookingStatus, type BookingSummary } from "@/types/bookings";
+import { usePayBooking } from "@/components/payments/usePayBooking";
 import { BookingActionDialog, type PendingAction } from "./BookingActionDialog";
 import { BookingStatusBadge, PaymentStatusBadge } from "./StatusBadges";
 
@@ -78,6 +79,7 @@ export function BookingsBoard({ mode }: { mode: Mode }) {
   const [page, setPage] = useState(1);
   const [pending, setPending] = useState<PendingAction | null>(null);
   const debounced = useDebouncedValue(search.trim());
+  const pay = usePayBooking();
   const tab = config.tabs.find((t) => t.key === tabKey) ?? config.tabs[0];
 
   const params = new URLSearchParams({ page: String(page), limit: "10", sort: tab.sort ?? "newest" });
@@ -223,6 +225,11 @@ export function BookingsBoard({ mode }: { mode: Mode }) {
                       {mode === "customer" && b.status === "pending" && (
                         <Button variant="ghost" size="sm" className="h-8 text-destructive hover:text-destructive" onClick={() => setPending({ action: "cancel", booking: b })}>
                           Cancel
+                        </Button>
+                      )}
+                      {mode === "customer" && b.status === "completed" && (b.paymentStatus === "unpaid" || b.paymentStatus === "failed") && (
+                        <Button size="sm" className="h-8 px-3" disabled={pay.isPending} onClick={() => pay.mutate(b._id)}>
+                          {pay.isPending && pay.variables === b._id ? "Opening…" : "Pay now"}
                         </Button>
                       )}
                       {mode === "requests" && b.status === "pending" && (

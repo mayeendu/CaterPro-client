@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Ban, Check, ChefHat, CreditCard, Mail, MapPin, Phone, UserRound } from "lucide-react";
+import { ArrowLeft, Ban, Check, ChefHat, CreditCard, LoaderCircle, Lock, Mail, MapPin, Phone, UserRound } from "lucide-react";
 import { PrintedMenu } from "@/components/catalog/PrintedMenu";
 import { QueryError } from "@/components/shared/QueryError";
 import { RemoteImage } from "@/components/shared/RemoteImage";
@@ -16,6 +16,7 @@ import { formatBDT, pluralize } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ApiResponse } from "@/types/catalog";
 import { TRANSITION_ACTIONS, type BookingDetail, type BookingStatus } from "@/types/bookings";
+import { usePayBooking } from "@/components/payments/usePayBooking";
 import { BookingActionDialog, type PendingAction } from "./BookingActionDialog";
 import { BookingStatusBadge, PaymentStatusBadge } from "./StatusBadges";
 
@@ -82,6 +83,8 @@ function Panel({ title, children, className }: { title: string; children: React.
 export function BookingDetails({ viewer }: { viewer: Viewer }) {
   const { id } = useParams<{ id: string }>();
   const [pending, setPending] = useState<PendingAction | null>(null);
+  const cancelledCheckout = useSearchParams().get("payment") === "cancelled";
+  const pay = usePayBooking();
   const query = useQuery({
     queryKey: ["bookings", "detail", id],
     queryFn: () => api<ApiResponse<BookingDetail>>(`/api/bookings/${id}`).then((r) => r.data),
@@ -222,17 +225,36 @@ export function BookingDetails({ viewer }: { viewer: Viewer }) {
           </dl>
           <div className="mt-4 rounded-lg bg-mist/60 p-3 text-sm">
             {b.paymentStatus === "paid" ? (
-              <p className="font-medium text-leaf">Paid in full. Thank you!</p>
+              <div className="space-y-1">
+                <p className="font-medium text-leaf">Paid in full. Thank you!</p>
+                {b.paidAt && <p className="text-muted-foreground">Paid {formatDateTime(b.paidAt)}</p>}
+                {b.transactionId && (
+                  <p className="text-muted-foreground">
+                    Transaction <span className="font-medium text-ink">{b.transactionId}</span>
+                  </p>
+                )}
+              </div>
+            ) : b.paymentStatus === "refunded" ? (
+              <p className="text-muted-foreground">This payment was refunded.</p>
             ) : closed ? (
               <p className="text-muted-foreground">No payment is due for this booking.</p>
             ) : b.awaitingPayment ? (
               viewer === "customer" ? (
                 <div className="space-y-3">
-                  <p>The event is complete. Pay the full {formatBDT(b.totalAmount)} in one online payment.</p>
-                  <Button className="h-10 w-full" disabled>
-                    <CreditCard /> Pay {formatBDT(b.totalAmount)}
+                  {cancelledCheckout && !pay.isPending ? (
+                    <p role="status" className="text-ink">You left the payment page, so nothing was charged. You can pay whenever you&apos;re ready.</p>
+                  ) : b.paymentStatus === "failed" ? (
+                    <p role="status" className="text-pomegranate">Your last payment didn&apos;t go through. Nothing was charged; please try again.</p>
+                  ) : (
+                    <p>The event is complete. Pay the full {formatBDT(b.totalAmount)} in one secure online payment.</p>
+                  )}
+                  <Button className="h-10 w-full" disabled={pay.isPending} onClick={() => pay.mutate(b._id)}>
+                    {pay.isPending ? <LoaderCircle className="animate-spin" /> : <CreditCard />}
+                    {pay.isPending ? "Opening secure payment…" : `Pay ${formatBDT(b.totalAmount)}`}
                   </Button>
-                  <p className="text-xs text-muted-foreground">Online payment is being connected and will be available here shortly.</p>
+                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Lock className="size-3.5" aria-hidden="true" /> Card details are entered on Stripe&apos;s page, never on CaterPro.
+                  </p>
                 </div>
               ) : (
                 <p>Completed and awaiting the customer&apos;s payment. It&apos;s marked paid automatically once the payment is verified.</p>

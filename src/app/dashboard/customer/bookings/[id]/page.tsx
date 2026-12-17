@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { BookingDetails } from "@/components/bookings/BookingDetails";
 
 export const metadata: Metadata = { title: "Booking details" };
 export const instant = false;
 
-export default function CustomerBookingDetailsPage() {
-  return <BookingDetails viewer="customer" />;
+export default function BookingDetailsPage() {
+  return (
+    <Suspense>
+      <BookingDetails viewer="customer" />
+    </Suspense>
+  );
 }
