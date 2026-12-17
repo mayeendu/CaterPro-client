@@ -10,6 +10,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { isActive, publicLinks } from "@/config/nav";
 import { useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { UserAvatar } from "./UserAvatar";
 import { UserMenu } from "./UserMenu";
 import { useSignOut } from "./useSignOut";
@@ -85,6 +86,7 @@ export function Navbar() {
               <Link href="/dashboard" className={cn(buttonVariants({ variant: "ghost" }), "h-9 px-3 text-leaf")}>
                 <LayoutDashboard /> Dashboard
               </Link>
+              <NotificationBell />
               <UserMenu user={user} />
             </>
           ) : (
@@ -99,10 +101,11 @@ export function Navbar() {
           )}
         </div>
 
+        {user && <NotificationBell className="ml-auto md:hidden" />}
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger
             aria-label="Open menu"
-            className={cn(buttonVariants({ variant: "ghost", size: "icon-lg" }), "ml-auto text-leaf md:hidden")}
+            className={cn(buttonVariants({ variant: "ghost", size: "icon-lg" }), !user && "ml-auto", "text-leaf md:hidden")}
           >
             <Menu className="size-5" />
           </SheetTrigger>

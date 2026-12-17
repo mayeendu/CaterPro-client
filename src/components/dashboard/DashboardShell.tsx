@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { House } from "lucide-react";
 import { UserMenu } from "@/components/layout/UserMenu";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import type { Role } from "@/types/roles";
 import { MobileSidebar } from "./MobileSidebar";
 import { Sidebar } from "./Sidebar";
@@ -24,6 +25,7 @@ export function DashboardShell({ role, user, children }: { role: Role; user: She
             >
               <House className="size-4" aria-hidden="true" /> Website
             </Link>
+            <NotificationBell />
             <UserMenu user={user} showHome />
           </div>
         </header>
