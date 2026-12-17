@@ -1,5 +1,7 @@
 import {
   CalendarCheck,
+  CalendarDays,
+  Heart,
   ClipboardList,
   CreditCard,
   LayoutDashboard,
@@ -29,6 +31,7 @@ export const dashboardLinks: Record<Role, DashboardLink[]> = {
     { href: "/dashboard/customer", label: "Overview", icon: LayoutDashboard, exact: true },
     { href: "/dashboard/customer/packages", label: "Explore packages", icon: Search },
     { href: "/dashboard/customer/bookings", label: "My bookings", icon: CalendarCheck },
+    { href: "/dashboard/customer/wishlist", label: "Wishlist", icon: Heart },
     { href: "/dashboard/customer/payments", label: "Payment history", icon: Receipt },
     { href: "/dashboard/customer/profile", label: "Profile", icon: UserRound },
   ],
@@ -37,6 +40,7 @@ export const dashboardLinks: Record<Role, DashboardLink[]> = {
     { href: "/dashboard/manager/packages", label: "My packages", icon: UtensilsCrossed },
     { href: "/dashboard/manager/bookings", label: "Booking requests", icon: ClipboardList },
     { href: "/dashboard/manager/events", label: "Events", icon: CalendarCheck },
+    { href: "/dashboard/manager/calendar", label: "Event calendar", icon: CalendarDays },
     { href: "/dashboard/manager/payments", label: "Payments", icon: CreditCard },
     { href: "/dashboard/manager/profile", label: "Business profile", icon: UserRound },
   ],
