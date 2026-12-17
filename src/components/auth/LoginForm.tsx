@@ -1,0 +1,74 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { signIn } from "@/lib/auth-client";
+import { loginSchema, type LoginInput } from "@/lib/validation";
+import { FormField } from "./FormField";
+import { GoogleButton } from "./GoogleButton";
+
+const errorMessages: Record<string, string> = {
+  INVALID_EMAIL_OR_PASSWORD: "That email and password don't match. Check them and try again.",
+};
+
+export function LoginForm({ redirectTo, googleEnabled }: { redirectTo: string; googleEnabled: boolean }) {
+  const router = useRouter();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
+
+  async function onSubmit(values: LoginInput) {
+    const { error } = await signIn.email({ email: values.email, password: values.password });
+    if (error) {
+      toast.error((error.code && errorMessages[error.code]) || error.message || "Couldn't log in. Try again.");
+      return;
+    }
+    toast.success("Logged in");
+    router.replace(redirectTo);
+    router.refresh();
+  }
+
+  return (
+    <div>
+      <h1 className="text-3xl text-leaf">Log in to CaterPro</h1>
+      <p className="mt-2 text-muted-foreground">Pick up your bookings where you left them.</p>
+
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8 space-y-5">
+        <FormField id="email" label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
+        <FormField
+          id="password"
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          error={errors.password?.message}
+          {...register("password")}
+        />
+        <Button type="submit" className="h-10 w-full text-[0.95rem]" disabled={isSubmitting}>
+          {isSubmitting && <Loader2 className="animate-spin" />}
+          {isSubmitting ? "Logging in" : "Log in"}
+        </Button>
+      </form>
+
+      <div className="my-6 flex items-center gap-3 text-sm text-muted-foreground">
+        <span className="h-px flex-1 bg-border" />
+        or
+        <span className="h-px flex-1 bg-border" />
+      </div>
+      <GoogleButton enabled={googleEnabled} callbackURL={redirectTo} label="Log in with Google" />
+
+      <p className="mt-8 text-sm text-muted-foreground">
+        New to CaterPro?{" "}
+        <Link href="/register" className="font-medium text-leaf underline-offset-4 hover:underline">
+          Create an account
+        </Link>
+      </p>
+    </div>
+  );
+}
