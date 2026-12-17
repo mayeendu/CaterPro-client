@@ -19,6 +19,7 @@ export function useBookingActions(onDone?: () => void) {
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ["bookings"] });
     queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    queryClient.invalidateQueries({ queryKey: ["stats"] });
   };
 
   const transition = useMutation({

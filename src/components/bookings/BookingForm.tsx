@@ -64,6 +64,7 @@ export function BookingForm({ pkg }: { pkg: PackageSummary }) {
       toast.success("Booking request sent", { description: "The caterer will confirm or decline it. You'll get a notification." });
       queryClient.invalidateQueries({ queryKey: ["bookings"] });
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      queryClient.invalidateQueries({ queryKey: ["stats"] });
       router.push(`/dashboard/customer/bookings/${res.data._id}`);
     },
     onError: (error) => toast.error(errorMessage(error, "Couldn't send the booking request")),

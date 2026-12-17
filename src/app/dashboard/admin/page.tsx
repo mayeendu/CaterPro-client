@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DashboardPlaceholder } from "@/components/dashboard/DashboardPlaceholder";
+import { AdminOverview } from "@/components/overview/AdminOverview";
 
 export const metadata: Metadata = { title: "Admin dashboard" };
 
@@ -7,5 +7,5 @@ export const metadata: Metadata = { title: "Admin dashboard" };
 export const instant = false;
 
 export default function AdminDashboardPage() {
-  return <DashboardPlaceholder role="admin" />;
+  return <AdminOverview />;
 }

@@ -117,12 +117,13 @@ function AwaitingList({ mode }: { mode: "manager" | "admin" }) {
 
 export function TransactionsBoard({ mode }: { mode: Mode }) {
   const copy = COPY[mode];
-  const [view, setView] = useState<View>("transactions");
+  const searchParams = useSearchParams();
+  const [view, setView] = useState<View>(searchParams.get("view") === "awaiting" && mode !== "customer" ? "awaiting" : "transactions");
   const [status, setStatus] = useState<TransactionStatus | "all">("all");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   // Notifications link here with ?tx=<id> to open one payment straight away.
-  const [openId, setOpenId] = useState<string | null>(useSearchParams().get("tx"));
+  const [openId, setOpenId] = useState<string | null>(searchParams.get("tx"));
   const debounced = useDebouncedValue(search.trim());
 
   const params = new URLSearchParams({ page: String(page), limit: "10" });

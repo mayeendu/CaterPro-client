@@ -39,6 +39,7 @@ export function PaymentResult() {
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
       queryClient.invalidateQueries({ queryKey: ["payments", "list"] });
       queryClient.invalidateQueries({ queryKey: ["payments", "summary"] });
+      queryClient.invalidateQueries({ queryKey: ["stats"] });
     }
   }, [result?.status, queryClient]);
 

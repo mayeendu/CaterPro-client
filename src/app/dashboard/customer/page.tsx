@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { DashboardPlaceholder } from "@/components/dashboard/DashboardPlaceholder";
+import { CustomerOverview } from "@/components/overview/CustomerOverview";
+import { getSession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Customer dashboard" };
 
 // Dashboard pages wait for the server role check (see the role layout).
 export const instant = false;
 
-export default function CustomerDashboardPage() {
-  return <DashboardPlaceholder role="customer" />;
+export default async function CustomerDashboardPage() {
+  const session = await getSession();
+  return <CustomerOverview name={session?.user.name ?? ""} />;
 }
