@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -9,6 +9,7 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { signIn } from "@/lib/auth-client";
 import { loginSchema, type LoginInput } from "@/lib/validation";
+import { safeRedirect } from "@/lib/safe-redirect";
 import { FormField } from "./FormField";
 import { GoogleButton } from "./GoogleButton";
 
@@ -16,8 +17,9 @@ const errorMessages: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: "That email and password don't match. Check them and try again.",
 };
 
-export function LoginForm({ redirectTo, googleEnabled }: { redirectTo: string; googleEnabled: boolean }) {
+export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
   const router = useRouter();
+  const redirectTo = safeRedirect(useSearchParams().get("redirect") ?? undefined);
   const {
     register,
     handleSubmit,

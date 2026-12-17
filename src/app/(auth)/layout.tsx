@@ -1,18 +1,13 @@
-import { redirect } from "next/navigation";
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
+import { Suspense } from "react";
 import { Logo } from "@/components/shared/Logo";
 import { MenuCard } from "@/components/auth/MenuCard";
-import { dashboardPathFor } from "@/types/roles";
+import { RedirectIfSignedIn } from "@/components/auth/RedirectIfSignedIn";
+import { FormSkeleton } from "@/components/shared/Skeletons";
 
-export default async function AuthLayout({ children }: { children: React.ReactNode }) {
-  // Signed-in users have no reason to see login or register.
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (session) redirect(dashboardPathFor(session.user.role));
-
+export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-leaf px-12 py-10 text-[#f6f8f3] lg:flex">
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-leaf px-12 py-10 text-[#f6f8f3] lg:sticky lg:top-0 lg:flex lg:h-dvh">
         <svg
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 -bottom-28 size-[34rem] text-leaf-deep"
@@ -35,7 +30,12 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
       <main className="flex flex-col px-6 py-8 sm:px-12">
         <Logo className="lg:hidden" />
         <div className="flex flex-1 items-center">
-          <div className="w-full max-w-md py-10">{children}</div>
+          <div className="w-full max-w-md py-10">
+            <Suspense fallback={null}>
+              <RedirectIfSignedIn />
+            </Suspense>
+            <Suspense fallback={<FormSkeleton />}>{children}</Suspense>
+          </div>
         </div>
       </main>
     </div>
