@@ -1,9 +1,12 @@
 import { z } from "zod";
 import { addDays, todayInDhaka } from "@/lib/dates";
+import { formatBDT } from "@/lib/format";
 import { EVENT_TYPES } from "@/types/bookings";
+import { MAX_ONLINE_TOTAL } from "@/types/payments";
 
-// Same rules as CaterPro-server/src/validation/bookings.ts, plus the package's minimum guests.
-export function bookingFormSchema(minGuests: number) {
+// Same rules as CaterPro-server/src/validation/bookings.ts, plus the package's minimum guests and the online payment limit.
+export function bookingFormSchema(minGuests: number, pricePerPerson: number) {
+  const maxGuests = Math.min(5000, Math.floor(MAX_ONLINE_TOTAL / pricePerPerson));
   return z.object({
     eventType: z.enum(EVENT_TYPES, { error: "Pick an event type" }),
     eventDate: z
@@ -20,7 +23,12 @@ export function bookingFormSchema(minGuests: number) {
       .number({ error: "Enter the number of guests" })
       .int("Guest count must be a whole number")
       .min(minGuests, `This package needs at least ${minGuests} guests`)
-      .max(5000, "Guest count must be at most 5,000"),
+      .max(
+        maxGuests,
+        maxGuests < 5000
+          ? `The total can be at most ${formatBDT(MAX_ONLINE_TOTAL)} to pay online, so up to ${maxGuests.toLocaleString("en-IN")} guests`
+          : "Guest count must be at most 5,000"
+      ),
     specialInstructions: z.string().trim().max(1000, "Special instructions must be at most 1000 characters"),
   });
 }

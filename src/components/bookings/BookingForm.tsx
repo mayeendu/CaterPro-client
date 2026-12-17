@@ -18,6 +18,7 @@ import { addDays, todayInDhaka } from "@/lib/dates";
 import { formatBDT, pluralize } from "@/lib/format";
 import type { ApiResponse } from "@/types/catalog";
 import { EVENT_TYPES } from "@/types/bookings";
+import { MAX_ONLINE_TOTAL } from "@/types/payments";
 
 type PackageSummary = {
   _id: string;
@@ -39,7 +40,7 @@ export function BookingForm({ pkg }: { pkg: PackageSummary }) {
     handleSubmit,
     formState: { errors },
   } = useForm<BookingFormValues>({
-    resolver: zodResolver(bookingFormSchema(pkg.minGuests)),
+    resolver: zodResolver(bookingFormSchema(pkg.minGuests, pkg.pricePerPerson)),
     defaultValues: {
       eventType: undefined,
       eventDate: "",
@@ -49,7 +50,8 @@ export function BookingForm({ pkg }: { pkg: PackageSummary }) {
     },
   });
   const guests = useWatch({ control, name: "guestCount" });
-  const validGuests = Number.isInteger(guests) && guests >= pkg.minGuests && guests <= 5000;
+  const maxGuests = Math.min(5000, Math.floor(MAX_ONLINE_TOTAL / pkg.pricePerPerson));
+  const validGuests = Number.isInteger(guests) && guests >= pkg.minGuests && guests <= maxGuests;
 
   const submit = useMutation({
     mutationFn: (values: BookingFormValues) =>
@@ -131,7 +133,7 @@ export function BookingForm({ pkg }: { pkg: PackageSummary }) {
           type="number"
           inputMode="numeric"
           min={pkg.minGuests}
-          max={5000}
+          max={maxGuests}
           step={1}
           error={errors.guestCount?.message}
           hint={`At least ${pkg.minGuests} for this package.`}

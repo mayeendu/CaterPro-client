@@ -81,6 +81,8 @@ export interface BookingDetail extends Omit<BookingSummary, "packageSnapshot"> {
   allowedTransitions: BookingStatus[];
   canCancel: boolean;
   awaitingPayment: boolean;
+  transactionId?: string;
+  paidAt?: string;
 }
 
 export interface AppNotification {
