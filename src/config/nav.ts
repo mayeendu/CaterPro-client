@@ -52,6 +52,7 @@ export const dashboardLinks: Record<Role, DashboardLink[]> = {
     { href: "/dashboard/admin/categories", label: "Categories", icon: Shapes },
     { href: "/dashboard/admin/bookings", label: "Bookings", icon: ClipboardList },
     { href: "/dashboard/admin/transactions", label: "Transactions", icon: Receipt },
+    { href: "/dashboard/admin/profile", label: "Profile", icon: UserRound },
   ],
 };
 
@@ -62,7 +63,7 @@ export const roleLabels: Record<Role, string> = {
 };
 
 export const profilePathFor = (role: string | null | undefined) =>
-  role === "customer" || role === "manager" ? `/dashboard/${role}/profile` : null;
+  role === "customer" || role === "manager" || role === "admin" ? `/dashboard/${role}/profile` : null;
 
 export const isActive = (pathname: string, href: string, exact = false) =>
   exact || href === "/" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);

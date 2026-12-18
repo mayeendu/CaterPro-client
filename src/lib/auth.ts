@@ -68,8 +68,9 @@ export const auth = betterAuth({
   hooks: {
     // Server-side password rules, so they hold even if the form is bypassed.
     before: createAuthMiddleware(async (ctx) => {
-      if (ctx.path !== "/sign-up/email") return;
-      const result = passwordSchema.safeParse(ctx.body?.password);
+      const password = ctx.path === "/sign-up/email" ? ctx.body?.password : ctx.path === "/change-password" ? ctx.body?.newPassword : undefined;
+      if (password === undefined) return;
+      const result = passwordSchema.safeParse(password);
       if (!result.success) {
         throw new APIError("BAD_REQUEST", { message: result.error.issues[0].message });
       }

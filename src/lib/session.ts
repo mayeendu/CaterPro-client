@@ -13,6 +13,12 @@ export const getSession = cache(async () => {
   return auth.api.getSession({ headers: requestHeaders });
 });
 
+// True when the signed-in user can sign in with a password (not only with Google).
+export async function hasPasswordLogin() {
+  const accounts = await auth.api.listUserAccounts({ headers: await headers() });
+  return accounts.some((a) => a.providerId === "credential");
+}
+
 export async function requireUser(currentPath = "/dashboard") {
   const session = await getSession();
   if (!session) redirect(`/login?redirect=${encodeURIComponent(currentPath)}`);
