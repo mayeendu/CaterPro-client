@@ -18,7 +18,8 @@ This repository is the web client. The REST API lives in
   preparation, in progress and completed.
 - **Three dashboards by role.** Customers see their bookings, payments, wishlist and profile. Catering managers manage
   packages and their menus, respond to bookings, track events on a calendar and see their earnings. Admins manage
-  customers and caterers (deactivate or reactivate), categories, every package and booking, and all transactions.
+  customers and caterers (deactivate or reactivate), categories, every package and booking, and all transactions. Every role has a profile
+  page to update name, phone and photo, and to change the password.
 - **Problem reports.** Customers and caterers can report a problem with a booking. Admins see reported bookings in
   their own tab, reply with what was done, and the reporter is notified.
 - **Charts and stats** on each dashboard overview (bookings by status, revenue over time).
