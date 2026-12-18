@@ -19,6 +19,8 @@ This repository is the web client. The REST API lives in
 - **Three dashboards by role.** Customers see their bookings, payments, wishlist and profile. Catering managers manage
   packages and their menus, respond to bookings, track events on a calendar and see their earnings. Admins manage
   customers and caterers (deactivate or reactivate), categories, every package and booking, and all transactions.
+- **Problem reports.** Customers and caterers can report a problem with a booking. Admins see reported bookings in
+  their own tab, reply with what was done, and the reporter is notified.
 - **Charts and stats** on each dashboard overview (bookings by status, revenue over time).
 - **CaterPro Assistant.** A chat helper, powered by Google Gemini, that finds packages for a described event and works out
   the total for a guest count.
