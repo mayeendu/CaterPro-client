@@ -3,10 +3,15 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "./auth";
+import { connectMongo } from "./db";
 import type { Role } from "@/types/roles";
 
 // One session lookup per request, shared by layouts and pages.
-export const getSession = cache(async () => auth.api.getSession({ headers: await headers() }));
+export const getSession = cache(async () => {
+  const requestHeaders = await headers();
+  await connectMongo();
+  return auth.api.getSession({ headers: requestHeaders });
+});
 
 export async function requireUser(currentPath = "/dashboard") {
   const session = await getSession();
