@@ -6,7 +6,9 @@
 //                        all with the password in DEMO_PASSWORD. Run the server's seed:categories first.
 //
 // Both read .env.local (MONGODB_URI, DB_NAME). Passwords are hashed with BetterAuth's own hashPassword, so the
-// accounts sign in like any other. Reviews and bookings are not seeded: those come from real use.
+// accounts sign in like any other. The admin's email is marked verified (you chose it), so signing in with Google on
+// the same address links to the admin account; other accounts stay unverified, as BetterAuth sign-up leaves them.
+// Reviews and bookings are not seeded: those come from real use.
 import { hashPassword } from "better-auth/crypto";
 import { MongoClient, ObjectId, type Db } from "mongodb";
 
@@ -28,7 +30,7 @@ function checkPassword(name: string, value: string) {
 type Role = "customer" | "manager" | "admin";
 
 // Creates an email and password account the same way BetterAuth sign-up does, or returns the existing one.
-async function ensureAccount(db: Db, input: { name: string; email: string; password: string; role: Role; phone?: string }) {
+async function ensureAccount(db: Db, input: { name: string; email: string; password: string; role: Role; phone?: string; emailVerified?: boolean }) {
   const email = input.email.toLowerCase();
   const users = db.collection("user");
   const existing = await users.findOne({ email });
@@ -40,7 +42,7 @@ async function ensureAccount(db: Db, input: { name: string; email: string; passw
     _id,
     name: input.name,
     email,
-    emailVerified: false,
+    emailVerified: input.emailVerified ?? false,
     createdAt: now,
     updatedAt: now,
     role: input.role,
@@ -62,9 +64,9 @@ async function seedAdmin(db: Db) {
   const email = need("ADMIN_EMAIL");
   const password = need("ADMIN_PASSWORD");
   checkPassword("ADMIN_PASSWORD", password);
-  const account = await ensureAccount(db, { name: process.env.ADMIN_NAME?.trim() || "CaterPro Admin", email, password, role: "admin" });
+  const account = await ensureAccount(db, { name: process.env.ADMIN_NAME?.trim() || "CaterPro Admin", email, password, role: "admin", emailVerified: true });
   if (!account.created) {
-    await db.collection("user").updateOne({ _id: account.id }, { $set: { role: "admin", status: "active", updatedAt: new Date() } });
+    await db.collection("user").updateOne({ _id: account.id }, { $set: { role: "admin", status: "active", emailVerified: true, updatedAt: new Date() } });
     console.log(`${email} already existed: it is now an active admin. Its password was not changed.`);
   } else {
     console.log(`Admin account created: ${email.toLowerCase()}`);

@@ -26,7 +26,9 @@ export function GoogleButton({ enabled, callbackURL, label }: { enabled: boolean
       return;
     }
     setPending(true);
-    const { error } = await signIn.social({ provider: "google", callbackURL });
+    // If Google sign-in fails after the redirect, BetterAuth sends the visitor back here with ?error=<code>.
+    const errorCallbackURL = `/login?redirect=${encodeURIComponent(callbackURL)}`;
+    const { error } = await signIn.social({ provider: "google", callbackURL, errorCallbackURL });
     if (error) {
       setPending(false);
       toast.error(error.message ?? "Couldn't reach Google. Try again.");

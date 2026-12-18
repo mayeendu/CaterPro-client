@@ -17,9 +17,19 @@ const errorMessages: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: "That email and password don't match. Check them and try again.",
 };
 
+// Codes BetterAuth adds as ?error= when a Google sign-in fails after leaving the site.
+const googleErrors: Record<string, string> = {
+  account_not_linked:
+    "This email already has a CaterPro account with a password. Log in with your email and password below.",
+  access_denied: "Google sign-in was cancelled. Try again, or log in with your email and password.",
+};
+const googleFallback = "Google sign-in didn't finish. Try again, or log in with your email and password.";
+
 export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
   const router = useRouter();
-  const redirectTo = safeRedirect(useSearchParams().get("redirect") ?? undefined);
+  const searchParams = useSearchParams();
+  const redirectTo = safeRedirect(searchParams.get("redirect") ?? undefined);
+  const googleError = searchParams.get("error");
   const {
     register,
     handleSubmit,
@@ -41,6 +51,12 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
     <div>
       <h1 className="text-3xl text-leaf">Log in to CaterPro</h1>
       <p className="mt-2 text-muted-foreground">Pick up your bookings where you left them.</p>
+
+      {googleError && (
+        <p role="alert" className="mt-6 rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          {googleErrors[googleError] ?? googleFallback}
+        </p>
+      )}
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8 space-y-5">
         <FormField id="email" label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
