@@ -7,7 +7,8 @@ calendar from their own dashboard, and admins oversee users, packages, bookings 
 This repository is the web client. The REST API lives in
 [CaterPro-server](https://github.com/mayeendu/CaterPro-server).
 
-**Live site:** _add the deployed URL here_
+**Live site:** https://caterpro-seven.vercel.app  
+**Live API:** https://caterpro-api.vercel.app
 
 ## Key features
 - **Package catalogue.** Search packages, filter by category and price range, sort by newest or price, and page through
