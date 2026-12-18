@@ -38,6 +38,7 @@ This repository is the web client. The REST API lives in
 | `shadcn`, `@base-ui/react`, `class-variance-authority`, `lucide-react` | UI components and icons |
 | `better-auth` | Sign-up, sign-in, Google OAuth, sessions and the JWT the API verifies |
 | `mongodb` | BetterAuth's database adapter and the seed scripts |
+| `@vercel/functions` | Releases idle MongoDB connections before a Vercel function pauses |
 | `@tanstack/react-query` | Fetching and caching API data |
 | `react-hook-form`, `@hookform/resolvers`, `zod` | Forms and validation |
 | `recharts` | Dashboard charts |
