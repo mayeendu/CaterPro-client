@@ -54,6 +54,32 @@ export interface Person {
   image?: string | null;
 }
 
+// Same reasons as the server (constants/bookings.ts).
+export const ISSUE_REASONS = [
+  { value: "no_show", label: "Caterer or customer didn't show up" },
+  { value: "quality", label: "Food or service not as described" },
+  { value: "late", label: "Late delivery or setup" },
+  { value: "food_safety", label: "Food safety concern" },
+  { value: "billing", label: "Payment or price problem" },
+  { value: "fraud", label: "Suspected fraud or fake booking" },
+  { value: "conduct", label: "Rude or unsafe behaviour" },
+  { value: "other", label: "Something else" },
+] as const;
+export type IssueReason = (typeof ISSUE_REASONS)[number]["value"];
+export const ISSUE_REASON_LABELS = Object.fromEntries(ISSUE_REASONS.map((r) => [r.value, r.label])) as Record<IssueReason, string>;
+
+// A problem a customer or caterer reported. They see only their own reports; admins see all.
+export interface BookingIssue {
+  _id: string;
+  reason: IssueReason;
+  message: string;
+  status: "open" | "resolved";
+  reporterRole: "customer" | "manager";
+  reportedAt: string;
+  resolution?: string;
+  resolvedAt?: string;
+}
+
 export interface BookingSummary {
   _id: string;
   packageId: string;
@@ -67,6 +93,7 @@ export interface BookingSummary {
   paymentStatus: PaymentStatus;
   customer?: Person;
   manager?: Person;
+  issues?: BookingIssue[];
   createdAt: string;
 }
 
@@ -83,6 +110,7 @@ export interface BookingDetail extends Omit<BookingSummary, "packageSnapshot"> {
   awaitingPayment: boolean;
   review?: { _id: string; rating: number; comment: string; createdAt: string } | null;
   canReview?: boolean;
+  canReportIssue?: boolean;
   transactionId?: string;
   paidAt?: string;
 }

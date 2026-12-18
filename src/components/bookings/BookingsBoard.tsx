@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { CalendarDays, ClipboardList, MapPin, Search, Users } from "lucide-react";
+import { CalendarDays, ClipboardList, Flag, MapPin, Search, Users } from "lucide-react";
 import { PageHeader } from "@/components/dashboard/PageHeader";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Pagination } from "@/components/shared/Pagination";
@@ -27,7 +27,7 @@ const ACTIVE: BookingStatus[] = ["pending", "confirmed", "preparation", "in_prog
 import { BookingStatusBadge, PaymentStatusBadge } from "./StatusBadges";
 
 type Mode = "customer" | "requests" | "events" | "admin";
-type Tab = { key: string; label: string; status?: string; awaitingPayment?: boolean; sort?: string };
+type Tab = { key: string; label: string; status?: string; awaitingPayment?: boolean; issues?: "open"; sort?: string };
 
 const CONFIG: Record<Mode, { title: string; description: string; tabs: Tab[]; searchLabel: string; detailBase: string }> = {
   customer: {
@@ -58,7 +58,7 @@ const CONFIG: Record<Mode, { title: string; description: string; tabs: Tab[]; se
   },
   admin: {
     title: "All bookings",
-    description: "Every booking on CaterPro. Cancel fraudulent or reported bookings from their details page.",
+    description: "Every booking on CaterPro. Open a reported booking to reply to the report, or cancel a fraudulent booking.",
     searchLabel: "Search by customer name",
     detailBase: "/dashboard/admin/bookings",
     tabs: [
@@ -68,6 +68,7 @@ const CONFIG: Record<Mode, { title: string; description: string; tabs: Tab[]; se
       { key: "pay", label: "Awaiting payment", awaitingPayment: true },
       { key: "completed", label: "Completed", status: "completed" },
       { key: "closed", label: "Cancelled or rejected", status: "cancelled,rejected" },
+      { key: "reported", label: "Reported problems", issues: "open" },
     ],
   },
   events: {
@@ -104,6 +105,7 @@ export function BookingsBoard({ mode, initialManager = "", initialSearch = "" }:
   if (tab.status) params.set("status", tab.status);
   else if (mode === "events") params.set("status", "confirmed,preparation,in_progress,completed");
   if (tab.awaitingPayment) params.set("awaitingPayment", "true");
+  if (tab.issues) params.set("issues", tab.issues);
   if (debounced) params.set("search", debounced);
   if (mode === "admin") {
     for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value);
@@ -195,7 +197,9 @@ export function BookingsBoard({ mode, initialManager = "", initialSearch = "" }:
               : mode === "customer"
                 ? "When you send a booking request, it shows up here with its status."
                 : mode === "admin"
-                  ? "No bookings match these filters."
+                  ? tab.issues
+                    ? "No open reports. When a customer or caterer reports a problem, the booking appears here."
+                    : "No bookings match these filters."
                   : mode === "requests"
                   ? "New requests from customers appear here. You'll also get a notification."
                   : "Accepted bookings appear here so you can track them to completion."
@@ -229,6 +233,11 @@ export function BookingsBoard({ mode, initialManager = "", initialSearch = "" }:
                       </Link>
                       <BookingStatusBadge status={b.status} />
                       <PaymentStatusBadge status={b.paymentStatus} bookingStatus={b.status} />
+                      {b.issues?.some((i) => i.status === "open") && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-pomegranate/10 px-2 py-0.5 text-xs font-medium text-pomegranate">
+                          <Flag className="size-3" aria-hidden="true" /> {mode === "admin" ? "Problem reported" : "You reported a problem"}
+                        </span>
+                      )}
                     </div>
                     <p className="mt-0.5 text-sm text-muted-foreground">
                       {b.eventType}

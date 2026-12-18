@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Ban, Check, ChefHat, CreditCard, LoaderCircle, Lock, Mail, MapPin, Phone, UserRound } from "lucide-react";
+import { ArrowLeft, Ban, Check, ChefHat, CreditCard, Flag, LoaderCircle, Lock, Mail, MapPin, Phone, UserRound } from "lucide-react";
 import { ReviewForm } from "@/components/reviews/ReviewForm";
 import { Stars } from "@/components/reviews/Stars";
 import { PrintedMenu } from "@/components/catalog/PrintedMenu";
@@ -20,6 +20,7 @@ import type { ApiResponse } from "@/types/catalog";
 import { TRANSITION_ACTIONS, type BookingDetail, type BookingStatus } from "@/types/bookings";
 import { usePayBooking } from "@/components/payments/usePayBooking";
 import { BookingActionDialog, type PendingAction } from "./BookingActionDialog";
+import { BookingIssues, ReportIssueDialog } from "./BookingIssues";
 import { QUOTATION_STATUSES, QuotationButton } from "./QuotationButton";
 import { BookingStatusBadge, PaymentStatusBadge } from "./StatusBadges";
 
@@ -92,6 +93,7 @@ function Panel({ title, children, className }: { title: string; children: React.
 export function BookingDetails({ viewer }: { viewer: Viewer }) {
   const { id } = useParams<{ id: string }>();
   const [pending, setPending] = useState<PendingAction | null>(null);
+  const [reporting, setReporting] = useState(false);
   const cancelledCheckout = useSearchParams().get("payment") === "cancelled";
   const pay = usePayBooking();
   const query = useQuery({
@@ -172,6 +174,11 @@ export function BookingDetails({ viewer }: { viewer: Viewer }) {
               <Ban /> Cancel request
             </Button>
           )}
+          {b.canReportIssue && (
+            <Button variant="ghost" className="h-10 px-3 text-ink/80" onClick={() => setReporting(true)}>
+              <Flag /> Report a problem
+            </Button>
+          )}
         </div>
       </div>
 
@@ -193,6 +200,8 @@ export function BookingDetails({ viewer }: { viewer: Viewer }) {
           <ProgressTracker booking={b} />
         </div>
       )}
+
+      <BookingIssues booking={b} viewer={viewer} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title="Event">
@@ -387,6 +396,7 @@ export function BookingDetails({ viewer }: { viewer: Viewer }) {
       </section>
 
       <BookingActionDialog pending={pending} onClose={() => setPending(null)} />
+      {b.canReportIssue && <ReportIssueDialog bookingId={b._id} open={reporting} onOpenChange={setReporting} />}
     </>
   );
 }
